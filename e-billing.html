@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-Billing — Toko Alberto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dim: #7a6230;
+      --white: #f5f0e8;
+      --gray: #1a1a1a;
+      --gray2: #2a2a2a;
+      --green: #4caf7d;
+      --red: #e05a5a;
+      --yellow: #e0b84c;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--gray);
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--gold);
+    }
+    .logo span { color: var(--white); font-size: 0.75rem; font-family: 'Inter', sans-serif; display: block; font-weight: 300; letter-spacing: 0.2em; }
+
+    /* MAIN */
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+    /* STATS */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card {
+      background: var(--gray);
+      border: 1px solid rgba(201,168,76,0.15);
+      padding: 1.25rem 1.5rem;
+      border-radius: 4px;
+    }
+    .stat-label { font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 0.5rem; }
+    .stat-val { font-size: 1.6rem; font-weight: 600; color: var(--white); }
+    .stat-val.gold { color: var(--gold); }
+
+    /* TOOLBAR */
+    .toolbar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar-left { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+    button {
+      padding: 0.6rem 1.25rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      border-radius: 3px;
+      transition: all 0.2s;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--black);
+      font-weight: 600;
+    }
+    .btn-gold:hover { background: var(--gold-light); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+    }
+    .btn-outline:hover { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid rgba(224,90,90,0.3);
+      color: var(--red);
+      font-size: 0.75rem;
+      padding: 0.4rem 0.75rem;
+    }
+    .btn-danger:hover { background: rgba(224,90,90,0.1); }
+
+    /* SEARCH */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--gray);
+      border: 1px solid rgba(201,168,76,0.15);
+      padding: 0.5rem 1rem;
+      border-radius: 3px;
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      width: 200px;
+    }
+    .search-box input::placeholder { color: rgba(245,240,232,0.3); }
+
+    /* TABLE */
+    .table-wrap {
+      background: var(--gray);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 4px;
+      overflow: hidden;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    thead tr { background: rgba(201,168,76,0.08); border-bottom: 1px solid rgba(201,168,76,0.2); }
+    th {
+      padding: 1rem 1.25rem;
+      text-align: left;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: background 0.2s;
+    }
+    tbody tr:hover { background: rgba(201,168,76,0.03); }
+    tbody tr:last-child { border-bottom: none; }
+    td { padding: 1rem 1.25rem; font-size: 0.9rem; color: rgba(245,240,232,0.85); vertical-align: middle; }
+    td.no-inv { font-family: monospace; font-size: 0.8rem; color: var(--gold-dim); }
+    td.nama { font-weight: 500; color: var(--white); }
+    td.total { font-weight: 600; color: var(--gold); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .badge-lunas { background: rgba(76,175,125,0.15); color: var(--green); border: 1px solid rgba(76,175,125,0.3); }
+    .badge-belum { background: rgba(224,90,90,0.15); color: var(--red); border: 1px solid rgba(224,90,90,0.3); }
+    .badge-proses { background: rgba(224,184,76,0.15); color: var(--yellow); border: 1px solid rgba(224,184,76,0.3); }
+
+    .action-btns { display: flex; gap: 0.5rem; }
+
+    /* EMPTY */
+    .empty {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: rgba(245,240,232,0.3);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty p { font-size: 0.9rem; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--gray);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 6px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--gold); }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: rgba(245,240,232,0.4);
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--white); }
+    .modal-body { padding: 1.5rem 2rem; }
+    .modal-footer { padding: 1rem 2rem 1.5rem; display: flex; gap: 0.75rem; justify-content: flex-end; }
+
+    /* FORM */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold-dim); }
+    input, select, textarea {
+      background: var(--black);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 3px;
+      padding: 0.6rem 0.85rem;
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    select option { background: var(--gray); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ITEM ROWS */
+    .item-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.2fr auto;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .item-row input { margin: 0; }
+    .add-item-btn {
+      background: transparent;
+      border: 1px dashed rgba(201,168,76,0.3);
+      color: var(--gold-dim);
+      width: 100%;
+      padding: 0.5rem;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      border-radius: 3px;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .add-item-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .remove-item {
+      background: transparent;
+      border: none;
+      color: var(--red);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0.3rem;
+      opacity: 0.6;
+    }
+    .remove-item:hover { opacity: 1; }
+
+    .subtotal-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-top: 1px solid rgba(201,168,76,0.1);
+      margin-top: 0.5rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    /* PRINT */
+    .print-modal .modal { max-width: 700px; }
+    .invoice-print {
+      background: white;
+      color: #111;
+      padding: 2.5rem;
+      border-radius: 4px;
+      font-family: 'Inter', sans-serif;
+    }
+    .inv-header { display: flex; justify-content: space-between; margin-bottom: 2rem; }
+    .inv-title { font-size: 2rem; font-weight: 700; color: #c9a84c; }
+    .inv-meta { text-align: right; font-size: 0.85rem; color: #555; line-height: 1.8; }
+    .inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+    .inv-party-label { font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: #999; margin-bottom: 0.4rem; }
+    .inv-party-name { font-weight: 600; color: #111; font-size: 1rem; }
+    .inv-party-sub { font-size: 0.85rem; color: #555; }
+    .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+    .inv-table th { background: #f5f0e8; padding: 0.6rem 1rem; text-align: left; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: #999; }
+    .inv-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem; }
+    .inv-total-row { display: flex; justify-content: flex-end; }
+    .inv-total-box { background: #0a0a0a; color: white; padding: 1rem 1.5rem; min-width: 200px; }
+    .inv-total-label { font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: #c9a84c; margin-bottom: 0.3rem; }
+    .inv-total-val { font-size: 1.5rem; font-weight: 700; color: #c9a84c; }
+    .inv-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #eee; font-size: 0.8rem; color: #999; text-align: center; }
+    .inv-status-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 3px; font-size: 0.7rem; font-weight: 600; }
+    .inv-status-lunas { background: #e8f5ee; color: #4caf7d; }
+    .inv-status-belum { background: #fdeaea; color: #e05a5a; }
+    .inv-status-proses { background: #fef9e7; color: #e0b84c; }
+
+    @media print {
+      body * { display: none !important; }
+      .invoice-print, .invoice-print * { display: block !important; }
+      .invoice-print { position: fixed; inset: 0; padding: 2rem; }
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .item-row { grid-template-columns: 1fr 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    Toko Alberto
+    <span>E-Billing System</span>
+  </div>
+  <div style="font-size:0.75rem; color: var(--gold-dim);" id="tgl-header"></div>
+</header>
+
+<main>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total Invoice</div>
+      <div class="stat-val gold" id="stat-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Sudah Lunas</div>
+      <div class="stat-val" style="color:var(--green)" id="stat-lunas">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Belum Bayar</div>
+      <div class="stat-val" style="color:var(--red)" id="stat-belum">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Pendapatan</div>
+      <div class="stat-val gold" id="stat-income">Rp 0</div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <button class="btn-gold" onclick="openModal()">+ Buat Invoice</button>
+      <button class="btn-outline" onclick="filterStatus('semua')">Semua</button>
+      <button class="btn-outline" onclick="filterStatus('lunas')">Lunas</button>
+      <button class="btn-outline" onclick="filterStatus('belum')">Belum Bayar</button>
+      <button class="btn-outline" onclick="filterStatus('proses')">Diproses</button>
+    </div>
+    <div class="search-box">
+      🔍
+      <input type="text" id="search-input" placeholder="Cari nama / invoice..." oninput="renderTable()"/>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>No. Invoice</th>
+          <th>Nama Pelanggan</th>
+          <th>Item</th>
+          <th>Tanggal</th>
+          <th>Waktu Bayar</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+    <div class="empty" id="empty-state">
+      <div class="empty-icon">🧾</div>
+      <p>Belum ada invoice. Klik <strong>"+ Buat Invoice"</strong> untuk memulai.</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL BUAT INVOICE -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Buat Invoice Baru</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nama Pelanggan</label>
+          <input type="text" id="f-nama" placeholder="Nama pelanggan"/>
+        </div>
+        <div class="form-group">
+          <label>No. Telepon</label>
+          <input type="text" id="f-telp" placeholder="+62 8xx-xxxx-xxxx"/>
+        </div>
+        <div class="form-group">
+          <label>Tanggal Invoice</label>
+          <input type="date" id="f-tanggal"/>
+        </div>
+        <div class="form-group">
+          <label>Status Pembayaran</label>
+          <select id="f-status">
+            <option value="belum">Belum Bayar</option>
+            <option value="proses">Diproses</option>
+            <option value="lunas">Lunas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Waktu Pembayaran</label>
+          <input type="datetime-local" id="f-waktu"/>
+        </div>
+        <div class="form-group full">
+          <label>Item / Produk</label>
+          <div id="items-container">
+            <div class="item-row">
+              <input type="text" placeholder="Nama item" class="item-name"/>
+              <input type="number" placeholder="Qty" class="item-qty" min="1" value="1" oninput="hitungTotal()"/>
+              <input type="number" placeholder="Harga (Rp)" class="item-price" min="0" oninput="hitungTotal()"/>
+              <button class="remove-item" onclick="removeItem(this)">✕</button>
+            </div>
+          </div>
+          <button class="add-item-btn" onclick="addItemRow()">+ Tambah Item</button>
+        </div>
+        <div class="form-group full">
+          <div class="subtotal-line">
+            <span style="font-size:0.8rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold-dim)">Total Tagihan</span>
+            <span id="preview-total">Rp 0</span>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>Catatan (opsional)</label>
+          <textarea id="f-catatan" placeholder="Catatan tambahan..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal()">Batal</button>
+      <button class="btn-gold" onclick="simpanInvoice()">Simpan Invoice</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETAIL / PRINT -->
+<div class="modal-overlay print-modal" id="print-overlay">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-header">
+      <div class="modal-title">Detail Invoice</div>
+      <button class="modal-close" onclick="closePrint()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="invoice-print" id="invoice-print-area"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closePrint()">Tutup</button>
+      <button class="btn-gold" onclick="window.print()">🖨️ Cetak</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // STATE
+  let invoices = JSON.parse(localStorage.getItem('invoices') || '[]');
+  let editId = null;
+  let currentFilter = 'semua';
+
+  // INIT
+  document.getElementById('tgl-header').textContent = new Date().toLocaleDateString('id-ID', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  document.getElementById('f-tanggal').value = new Date().toISOString().split('T')[0];
+  renderTable();
+  updateStats();
+
+  // GENERATE NO INVOICE
+  function genNo() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    const num = String(invoices.length + 1).padStart(4,'0');
+    return `INV-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${num}`;
+  }
+
+  // FORMAT RUPIAH
+  function rp(n) {
+    return 'Rp ' + Number(n).toLocaleString('id-ID');
+  }
+
+  // HITUNG TOTAL
+  function hitungTotal() {
+    const qtys = document.querySelectorAll('.item-qty');
+    const prices = document.querySelectorAll('.item-price');
+    let total = 0;
+    qtys.forEach((q, i) => { total += (parseFloat(q.value)||0) * (parseFloat(prices[i].value)||0); });
+    document.getElementById('preview-total').textContent = rp(total);
+    return total;
+  }
+
+  // ADD ITEM ROW
+  function addItemRow() {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <input type="text" placeholder="Nama item" class="item-name"/>
+      <input type="number" placeholder="Qty" class="item-qty" min="1" value="1" oninput="hitungTotal()"/>
+      <input type="number" placeholder="Harga (Rp)" class="item-price" min="0" oninput="hitungTotal()"/>
+      <button class="remove-item" onclick="removeItem(this)">✕</button>`;
+    document.getElementById('items-container').appendChild(row);
+  }
+
+  function removeItem(btn) {
+    const rows = document.querySelectorAll('.item-row');
+    if (rows.length > 1) { btn.parentElement.remove(); hitungTotal(); }
+  }
+
+  // OPEN MODAL
+  function openModal(id = null) {
+    editId = id;
+    document.getElementById('items-container').innerHTML = `
+      <div class="item-row">
+        <input type="text" placeholder="Nama item" class="item-name"/>
+        <input type="number" placeholder="Qty" class="item-qty" min="1" value="1" oninput="hitungTotal()"/>
+        <input type="number" placeholder="Harga (Rp)" class="item-price" min="0" oninput="hitungTotal()"/>
+        <button class="remove-item" onclick="removeItem(this)">✕</button>
+      </div>`;
+
+    if (id !== null) {
+      const inv = invoices.find(i => i.id === id);
+      document.getElementById('modal-title').textContent = 'Edit Invoice';
+      document.getElementById('f-nama').value = inv.nama;
+      document.getElementById('f-telp').value = inv.telp;
+      document.getElementById('f-tanggal').value = inv.tanggal;
+      document.getElementById('f-status').value = inv.status;
+      document.getElementById('f-waktu').value = inv.waktu || '';
+      document.getElementById('f-catatan').value = inv.catatan || '';
+      const container = document.getElementById('items-container');
+      container.innerHTML = '';
+      inv.items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+          <input type="text" placeholder="Nama item" class="item-name" value="${item.nama}"/>
+          <input type="number" placeholder="Qty" class="item-qty" min="1" value="${item.qty}" oninput="hitungTotal()"/>
+          <input type="number" placeholder="Harga (Rp)" class="item-price" min="0" value="${item.harga}" oninput="hitungTotal()"/>
+          <button class="remove-item" onclick="removeItem(this)">✕</button>`;
+        container.appendChild(row);
+      });
+      hitungTotal();
+    } else {
+      document.getElementById('modal-title').textContent = 'Buat Invoice Baru';
+      document.getElementById('f-nama').value = '';
+      document.getElementById('f-telp').value = '';
+      document.getElementById('f-tanggal').value = new Date().toISOString().split('T')[0];
+      document.getElementById('f-status').value = 'belum';
+      document.getElementById('f-waktu').value = '';
+      document.getElementById('f-catatan').value = '';
+      document.getElementById('preview-total').textContent = 'Rp 0';
+    }
+    document.getElementById('modal-overlay').classList.add('active');
+  }
+
+  function closeModal() { document.getElementById('modal-overlay').classList.remove('active'); }
+
+  // SIMPAN INVOICE
+  function simpanInvoice() {
+    const nama = document.getElementById('f-nama').value.trim();
+    if (!nama) { alert('Nama pelanggan wajib diisi!'); return; }
+
+    const names = document.querySelectorAll('.item-name');
+    const qtys = document.querySelectorAll('.item-qty');
+    const prices = document.querySelectorAll('.item-price');
+    const items = [];
+    let total = 0;
+    names.forEach((n, i) => {
+      if (n.value.trim()) {
+        const qty = parseFloat(qtys[i].value) || 1;
+        const harga = parseFloat(prices[i].value) || 0;
+        items.push({ nama: n.value.trim(), qty, harga, subtotal: qty * harga });
+        total += qty * harga;
+      }
+    });
+    if (items.length === 0) { alert('Tambahkan minimal 1 item!'); return; }
+
+    const inv = {
+      id: editId !== null ? editId : Date.now(),
+      no: editId !== null ? invoices.find(i => i.id === editId).no : genNo(),
+      nama,
+      telp: document.getElementById('f-telp').value,
+      tanggal: document.getElementById('f-tanggal').value,
+      status: document.getElementById('f-status').value,
+      waktu: document.getElementById('f-waktu').value,
+      catatan: document.getElementById('f-catatan').value,
+      items,
+      total
+    };
+
+    if (editId !== null) {
+      const idx = invoices.findIndex(i => i.id === editId);
+      invoices[idx] = inv;
+    } else {
+      invoices.unshift(inv);
+    }
+
+    localStorage.setItem('invoices', JSON.stringify(invoices));
+    closeModal();
+    renderTable();
+    updateStats();
+  }
+
+  // DELETE
+  function deleteInvoice(id) {
+    if (!confirm('Hapus invoice ini?')) return;
+    invoices = invoices.filter(i => i.id !== id);
+    localStorage.setItem('invoices', JSON.stringify(invoices));
+    renderTable();
+    updateStats();
+  }
+
+  // FILTER
+  function filterStatus(s) { currentFilter = s; renderTable(); }
+
+  // RENDER TABLE
+  function renderTable() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    let data = invoices.filter(inv => {
+      const matchFilter = currentFilter === 'semua' || inv.status === currentFilter;
+      const matchSearch = inv.nama.toLowerCase().includes(q) || inv.no.toLowerCase().includes(q);
+      return matchFilter && matchSearch;
+    });
+
+    const tbody = document.getElementById('table-body');
+    const empty = document.getElementById('empty-state');
+
+    if (data.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    tbody.innerHTML = data.map(inv => {
+      const badgeClass = inv.status === 'lunas' ? 'badge-lunas' : inv.status === 'proses' ? 'badge-proses' : 'badge-belum';
+      const badgeText = inv.status === 'lunas' ? 'Lunas' : inv.status === 'proses' ? 'Diproses' : 'Belum Bayar';
+      const tgl = inv.tanggal ? new Date(inv.tanggal).toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric'}) : '-';
+      const waktu = inv.waktu ? new Date(inv.waktu).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '-';
+      const itemNames = inv.items.map(i => i.nama).join(', ');
+      return `<tr>
+        <td class="no-inv">${inv.no}</td>
+        <td class="nama">${inv.nama}</td>
+        <td style="font-size:0.82rem; color:rgba(245,240,232,0.6); max-width:150px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${itemNames}</td>
+        <td>${tgl}</td>
+        <td style="font-size:0.82rem">${waktu}</td>
+        <td class="total">${rp(inv.total)}</td>
+        <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+        <td>
+          <div class="action-btns">
+            <button class="btn-outline" style="padding:0.35rem 0.75rem; font-size:0.7rem" onclick="lihatInvoice(${inv.id})">👁 Lihat</button>
+            <button class="btn-outline" style="padding:0.35rem 0.75rem; font-size:0.7rem" onclick="openModal(${inv.id})">✏️</button>
+            <button class="btn-danger" onclick="deleteInvoice(${inv.id})">🗑</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // UPDATE STATS
+  function updateStats() {
+    document.getElementById('stat-total').textContent = invoices.length;
+    document.getElementById('stat-lunas').textContent = invoices.filter(i => i.status === 'lunas').length;
+    document.getElementById('stat-belum').textContent = invoices.filter(i => i.status === 'belum').length;
+    const income = invoices.filter(i => i.status === 'lunas').reduce((a, b) => a + b.total, 0);
+    document.getElementById('stat-income').textContent = rp(income);
+  }
+
+  // LIHAT / PRINT INVOICE
+  function lihatInvoice(id) {
+    const inv = invoices.find(i => i.id === id);
+    const tgl = inv.tanggal ? new Date(inv.tanggal).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) : '-';
+    const waktu = inv.waktu ? new Date(inv.waktu).toLocaleString('id-ID', {day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '-';
+    const badgeClass = inv.status === 'lunas' ? 'inv-status-lunas' : inv.status === 'proses' ? 'inv-status-proses' : 'inv-status-belum';
+    const badgeText = inv.status === 'lunas' ? '✓ LUNAS' : inv.status === 'proses' ? '⏳ DIPROSES' : '✗ BELUM BAYAR';
+
+    document.getElementById('invoice-print-area').innerHTML = `
+      <div class="inv-header">
+        <div>
+          <div class="inv-title">INVOICE</div>
+          <div style="font-size:0.85rem; color:#999; margin-top:0.25rem">Toko Alberto</div>
+        </div>
+        <div class="inv-meta">
+          <div style="font-weight:600; color:#111">${inv.no}</div>
+          <div>Tanggal: ${tgl}</div>
+          <div>Waktu Bayar: ${waktu}</div>
+          <div style="margin-top:0.5rem"><span class="inv-status-badge ${badgeClass}">${badgeText}</span></div>
+        </div>
+      </div>
+      <div class="inv-parties">
+        <div>
+          <div class="inv-party-label">Dari</div>
+          <div class="inv-party-name">Toko Alberto</div>
+          <div class="inv-party-sub">Jakarta, Indonesia</div>
+        </div>
+        <div>
+          <div class="inv-party-label">Kepada</div>
+          <div class="inv-party-name">${inv.nama}</div>
+          <div class="inv-party-sub">${inv.telp || '-'}</div>
+        </div>
+      </div>
+      <table class="inv-table">
+        <thead><tr><th>Item</th><th>Qty</th><th>Harga Satuan</th><th>Subtotal</th></tr></thead>
+        <tbody>
+          ${inv.items.map(item => `<tr>
+            <td>${item.nama}</td>
+            <td>${item.qty}</td>
+            <td>${rp(item.harga)}</td>
+            <td style="font-weight:600">${rp(item.subtotal)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      <div class="inv-total-row">
+        <div class="inv-total-box">
+          <div class="inv-total-label">Total Tagihan</div>
+          <div class="inv-total-val">${rp(inv.total)}</div>
+        </div>
+      </div>
+      ${inv.catatan ? `<div style="margin-top:1.5rem; padding:1rem; background:#f9f9f9; border-radius:4px; font-size:0.85rem; color:#555"><strong>Catatan:</strong> ${inv.catatan}</div>` : ''}
+      <div class="inv-footer">Terima kasih telah berbelanja di Toko Alberto 🙏</div>`;
+
+    document.getElementById('print-overlay').classList.add('active');
+  }
+
+  function closePrint() { document.getElementById('print-overlay').classList.remove('active'); }
+
+  // CLOSE ON OVERLAY CLICK
+  document.getElementById('modal-overlay').addEventListener('click', function(e) { if(e.target===this) closeModal(); });
+  document.getElementById('print-overlay').addEventListener('click', function(e) { if(e.target===this) closePrint(); });
+</script>
+</body>
+</html>
